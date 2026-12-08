@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Analyze product reviews for sentiment, topics and trends. Runs privately in your browser.">
+<title>ReviewPulse – Sentiment Analysis of Product Reviews</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f6f9;--sf:#fff;--ink:#17202e;--mu:#667085;--ln:#e1e5ec;--pos:#12926a;--neu:#8b94a5;--neg:#d83a56;--ac:#2b50d9;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1420;--sf:#171e2d;--ink:#e8ecf4;--mu:#98a2b5;--ln:#27304a;--pos:#2cc592;--neg:#ff6b85;--ac:#7c96ff;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1420;--sf:#171e2d;--ink:#e8ecf4;--mu:#98a2b5;--ln:#27304a;--pos:#2cc592;--neg:#ff6b85;--ac:#7c96ff;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.55 Manrope,system-ui,-apple-system,"Segoe UI",sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;padding:12px 24px;background:color-mix(in srgb,var(--sf) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--ln)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;letter-spacing:-.02em;line-height:1.15}.brand small{display:block;font-weight:400;font-size:11.5px;color:var(--mu);letter-spacing:0}
+.trust{display:flex;flex-wrap:wrap;gap:8px 22px;margin:0 0 22px;padding:0;list-style:none;color:var(--mu);font-size:13.5px;font-weight:600}.trust li:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--pos);margin-right:8px}
+.steps{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin:28px 0 0}.steps div{border-top:2px solid var(--ln);padding-top:12px}.steps b{display:block;margin-bottom:4px}.steps span{color:var(--mu);font-size:14px}.steps em{font-style:normal;color:var(--ac);font-weight:800;margin-right:6px}
+footer{max-width:1000px;margin:0 auto;padding:22px 16px 40px;border-top:1px solid var(--ln);color:var(--mu);font-size:13px}footer b{color:var(--ink)}
+.btn:hover{filter:brightness(1.08)}.btn.alt:hover,.chip:hover{border-color:var(--ac)}.btn,.chip,nav button{transition:filter .15s,border-color .15s,background .15s}
+tbody tr:hover{background:var(--bg)}
+nav{display:flex;gap:4px;overflow-x:auto;flex:1;min-width:0}
+nav button,.btn{font:600 14px Manrope,system-ui,sans-serif;border:1px solid transparent;background:none;color:var(--mu);padding:8px 14px;border-radius:8px;cursor:pointer;white-space:nowrap}
+nav button.on{background:color-mix(in srgb,var(--ac) 12%,transparent);color:var(--ac)}nav button:hover{color:var(--ink)}
+.btn{background:var(--ac);color:#fff}.btn.alt{background:none;color:var(--ink);border-color:var(--ln)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+main{max-width:1000px;margin:0 auto;padding:22px 16px 60px}
+h1{font-size:clamp(26px,5vw,38px);line-height:1.15;letter-spacing:-.03em;margin:6px 0 6px}
+h2{font-size:17px;margin:0 0 12px}p.sub{color:var(--mu);margin:0 0 18px;max-width:60ch}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:22px;margin-bottom:18px;box-shadow:0 1px 2px rgba(16,24,40,.05)}
+textarea,input,select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--ln);border-radius:8px;padding:10px 12px}
+textarea{min-height:110px;resize:vertical}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}.row>input,.row>select{flex:1;min-width:140px;width:auto}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{font:600 13px Manrope,sans-serif;border:1px solid var(--ln);background:var(--sf);color:var(--mu);padding:5px 11px;border-radius:99px;cursor:pointer}.chip.on{color:var(--ink);border-color:var(--ac)}
+.verdict{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px}.verdict b{font-size:34px;letter-spacing:-.03em}
+.meter{position:relative;height:12px;border-radius:99px;margin:16px 0 4px;background:linear-gradient(90deg,var(--neg),var(--neu),var(--pos))}
+.meter i{position:absolute;top:-5px;width:6px;height:22px;border-radius:3px;background:var(--ink);transform:translateX(-3px);transition:left .5s}
+.scale{display:flex;justify-content:space-between;color:var(--mu);font-size:12px}
+.text{font-size:16px;line-height:1.8}mark{background:none;padding:1px 4px;border-radius:4px;font-weight:600}mark.p{background:color-mix(in srgb,var(--pos) 20%,transparent)}mark.n{background:color-mix(in srgb,var(--neg) 20%,transparent)}
+.p-c{color:var(--pos)}.n-c{color:var(--neg)}.u-c{color:var(--neu)}
+.badge{display:inline-block;font-weight:600;font-size:12px;padding:2px 9px;border-radius:99px;border:1px solid currentColor}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}.grid .card{margin:0}
+.kpis{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:16px}.kpis .card{margin:0}.kpis b{display:block;font-size:28px;letter-spacing:-.02em}.kpis span{color:var(--mu);font-size:13px}
+.bar{display:grid;grid-template-columns:90px 1fr 46px;gap:8px;align-items:center;font-size:13px;margin:6px 0}.bar .t{height:9px;background:var(--bg);border-radius:9px;position:relative;overflow:hidden}.bar .t i{position:absolute;top:0;bottom:0;border-radius:9px}
+.bar span:last-child{text-align:right;color:var(--mu)}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--ln);vertical-align:top}th{font-size:12.5px}th{color:var(--mu);font-weight:600;cursor:pointer;white-space:nowrap}
+.progress{height:8px;background:var(--bg);border-radius:9px;overflow:hidden;margin-top:12px;display:none}.progress i{display:block;height:100%;width:0;background:var(--ac);transition:width .15s}
+.empty{color:var(--mu);text-align:center;padding:26px 10px}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-weight:600;display:none;z-index:9}
+svg text{fill:var(--mu);font:11px Manrope,sans-serif}
+section[hidden]{display:none}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+<div class="brand"><svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--ac)"/><path d="M5 17h5l3-8 5 14 3-6h6" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><div>ReviewPulse<small>Review sentiment analyzer</small></div></div>
+<nav id="tabs">
+<button data-t="analyze" class="on">Analyze</button><button data-t="batch">Batch</button><button data-t="dash">Dashboard</button><button data-t="cmp">Compare</button><button data-t="hist">History</button>
+</nav>
+<button class="btn alt" id="theme" aria-label="Toggle dark mode">Dark mode</button>
+</header>
+<main>
+
+<section id="v-analyze">
+<h1>Know what customers really think of your product</h1>
+<p class="sub">Turn raw reviews into clear sentiment, a confidence score and topic-level insight on price, quality, delivery and more.</p>
+<ul class="trust"><li>Private: runs in your browser</li><li>Single reviews or CSV files</li><li>No sign-up needed</li></ul>
+<div class="card">
+<textarea id="in" placeholder="e.g. The battery is amazing but delivery was late and support never replied."></textarea>
+<div class="chips" id="samples"></div>
+<div class="row"><input id="prod" placeholder="Product name (optional)"><button class="btn" id="go">Analyze review</button></div>
+</div>
+<div id="res"></div>
+<div class="steps"><div><b><em>1</em>Add reviews</b><span>Paste one review, a list, or upload a CSV.</span></div><div><b><em>2</em>Get the verdict</b><span>See the sentiment, confidence and the words behind it.</span></div><div><b><em>3</em>Explore the patterns</b><span>Track trends, compare products and export results.</span></div></div>
+</section>
+
+<section id="v-batch" hidden>
+<h1>Analyze many reviews at once</h1>
+<p class="sub">Paste one review per line, or upload a CSV with columns like product, review_text and date. Use “Product | review” on a line to name the product.</p>
+<div class="card">
+<textarea id="bulk" placeholder="Aurora Earbuds | Great sound, very comfortable&#10;Nimbus Blender | Broke after a week, total waste"></textarea>
+<div class="row"><input id="bprod" placeholder="Default product name"><input type="file" id="file" accept=".csv,.txt"></div>
+<div class="row"><button class="btn" id="runb">Analyze all</button><button class="btn alt" id="demo">Load demo data</button></div>
+<div class="progress" id="prog"><i></i></div>
+</div>
+</section>
+
+<section id="v-dash" hidden></section>
+<section id="v-cmp" hidden></section>
+<section id="v-hist" hidden></section>
+</main>
+<footer><b>ReviewPulse</b> analyzes text with a built-in sentiment lexicon. Your reviews stay in this browser and are never uploaded. Results can miss sarcasm and slang, so treat scores as a guide.</footer>
+<div id="toast" role="status"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const L={};
+("good:1.9 great:3.1 excellent:3.4 amazing:3.2 awesome:3.1 love:3.2 loved:3.0 perfect:3.2 fantastic:3.3 best:3.2 nice:1.8 happy:2.7 recommend:2.0 comfortable:1.9 fast:1.5 sturdy:1.8 durable:1.9 worth:1.6 easy:1.7 smooth:1.7 beautiful:2.9 impressed:2.4 reliable:2.0 affordable:1.6 helpful:2.0 friendly:2.0 quick:1.5 solid:1.6 bright:1.4 satisfied:2.0 enjoy:2.2 enjoyed:2.2 like:1.5 liked:1.6 wonderful:3.0 superb:3.2 brilliant:2.9 pleased:2.3 stylish:1.8 lightweight:1.3 flawless:3.0 powerful:1.8 fine:1.0 value:1.4 "+
+"bad:-2.5 terrible:-3.3 awful:-3.2 horrible:-3.2 worst:-3.4 hate:-2.9 hated:-3.0 poor:-2.3 broke:-2.4 broken:-2.5 defective:-2.8 disappointed:-2.6 disappointing:-2.6 waste:-2.4 useless:-2.6 slow:-1.6 flimsy:-2.2 fragile:-1.8 fail:-2.3 failed:-2.4 stopped:-1.4 crashed:-2.3 overpriced:-2.0 expensive:-1.1 late:-1.4 damaged:-2.5 scratched:-1.8 noisy:-1.6 uncomfortable:-2.0 annoying:-2.0 rude:-2.5 unhelpful:-2.3 problem:-1.7 problems:-1.8 issue:-1.3 issues:-1.4 faulty:-2.6 leaks:-2.0 dead:-2.2 ugly:-2.3 mediocre:-1.5 regret:-2.3 scam:-3.0 garbage:-3.0 junk:-2.8 laggy:-1.8 buggy:-2.0 confusing:-1.6 difficult:-1.4 sucks:-3.0 flickers:-1.5 hard:-0.8 refund:-1.2").split(" ").forEach(p=>{const[a,b]=p.split(":");L[a]=+b});
+const NEG=new Set("not no never cannot hardly without isnt wasnt dont doesnt didnt cant wont couldnt wouldnt".split(" "));
+const BOOST={very:.9,really:.9,extremely:1.2,absolutely:1.2,so:.6,super:.9,incredibly:1.2,highly:.9,slightly:-.6,barely:-.9,somewhat:-.6};
+const ASP={Price:"price cost value money expensive cheap affordable overpriced worth",Quality:"quality build material sturdy durable flimsy broke broken defective fragile",Delivery:"delivery shipping shipped arrived package packaging late damaged",Battery:"battery charge charging",Support:"support service customer refund warranty seller",Design:"design look looks color style size fit stylish",Performance:"performance speed fast slow lag laggy sound motor noisy"};
+const ASPW={};for(const a in ASP)ASP[a].split(" ").forEach(w=>ASPW[w]=a);
+
+function toks(t){return[...t.matchAll(/[A-Za-z'’]+/g)].map(m=>({w:m[0].toLowerCase().replace(/['’]/g,""),i:m.index,len:m[0].length}))}
+function scoreText(t){
+ const T=toks(t);let sum=0,pos=0,neg=0;
+ const but=T.findIndex(x=>x.w=="but"||x.w=="however");
+ T.forEach((x,k)=>{let s=L[x.w];if(s==null)return;let ng=false;
+  for(let j=Math.max(0,k-3);j<k;j++){const p=T[j].w;if(NEG.has(p))ng=true;else if(BOOST[p]!=null)s+=Math.sign(s)*BOOST[p]}
+  if(ng)s*=-.74;if(but>=0)s*=k<but?.5:1.5;
+  x.s=s;x.b=x.w;sum+=s;s>0?pos+=s:neg+=s});
+ const ex=(t.match(/!/g)||[]).length;if(sum)sum+=Math.sign(sum)*Math.min(ex,3)*.3;
+ const c=sum/Math.sqrt(sum*sum+15);
+ const label=c>=.15?"Positive":c<=-.15?"Negative":"Neutral";
+ const conf=label=="Neutral"?Math.max(50,Math.round(92-Math.abs(c)*220)):Math.min(99,Math.round(52+Math.abs(c)*55));
+ const mixed=Math.min(pos,-neg)>=1.2&&Math.abs(c)<.5;
+ return{c,label,conf,mixed,T,words:T.filter(x=>x.s!=null).map(x=>x.b),asp:aspects(t)};
+}
+function aspects(t){
+ const out={};
+ t.split(/[.!?;]+|\bbut\b|\bhowever\b/i).forEach(s=>{
+  const T=toks(s);const found=new Set(T.map(x=>ASPW[x.w]).filter(Boolean));
+  if(!found.size)return;const c=scoreSentence(T);
+  found.forEach(a=>{(out[a]=out[a]||[]).push(c)})});
+ for(const a in out)out[a]=out[a].reduce((x,y)=>x+y,0)/out[a].length;
+ return out;
+}
+function scoreSentence(T){let sum=0;T.forEach((x,k)=>{let s=L[x.w];if(s==null)return;for(let j=Math.max(0,k-3);j<k;j++)if(NEG.has(T[j].w)){s*=-.74;break}sum+=s});return sum/Math.sqrt(sum*sum+15)}
+function hl(t,T){let h="",last=0;T.forEach(x=>{if(x.s==null)return;h+=esc(t.slice(last,x.i))+`<mark class="${x.s>0?"p":"n"}" title="${x.s.toFixed(1)}">${esc(t.slice(x.i,x.i+x.len))}</mark>`;last=x.i+x.len});return h+esc(t.slice(last))}
+const cls=l=>l=="Positive"?"p-c":l=="Negative"?"n-c":"u-c";
+
+let R=[];try{R=JSON.parse(localStorage.getItem("rp")||"[]")}catch(e){}
+const save=()=>{try{localStorage.setItem("rp",JSON.stringify(R))}catch(e){}};
+function toast(m){const t=$("#toast");t.textContent=m;t.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display="none",2200)}
+const today=d=>new Date(Date.now()-d*864e5).toISOString().slice(0,10);
+function mk(p,t,d){const a=scoreText(t);return{id:Date.now()+Math.random(),p:p||"Unnamed product",t,c:a.c,l:a.label,d:d||today(0),w:a.words,a:a.asp}}
+
+const DEMO={"Aurora Earbuds":["Absolutely love these! Sound is amazing and the battery lasts all day.","Comfortable fit and great value for the price, would recommend.","Stopped working after two weeks. Terrible quality and support never replied.","Good sound but the case feels flimsy.","Not bad, does the job. Delivery was fast.","Worst purchase ever, the left earbud is dead. Total waste of money."],
+"Nimbus Blender":["Powerful motor, crushes ice easily. Really happy with it!","Too noisy and hard to clean, I regret buying it.","Sturdy build and looks beautiful on the counter.","It works. Nothing special.","Arrived damaged and the refund process was slow and annoying.","Excellent quality, smooth results every time. Worth the price."],
+"Pixel Desk Lamp":["Bright, stylish and super easy to set up. Perfect for my desk!","The light flickers and the design is ugly. Disappointed.","Great design but the price is a bit expensive.","Fast delivery and the packaging was great. Solid lamp.","Not worth it, feels fragile and overpriced.","Love it! Best lamp I’ve owned."]};
+function seed(){let i=0;for(const p in DEMO)DEMO[p].forEach(t=>R.push(mk(p,t,today((i++*3)%56))));save()}
+if(!R.length&&!localStorage.getItem("rp_init")){seed();try{localStorage.setItem("rp_init","1")}catch(e){}}
+
+/* Analyze */
+const SAMPLES=["I love this phone, the camera is amazing!","Battery is terrible and it keeps crashing. Waste of money.","Great design but the price is too expensive.","It’s okay, nothing special."];
+$("#samples").innerHTML=SAMPLES.map((s,i)=>`<button class="chip" data-s="${i}">${esc(s.slice(0,28))}…</button>`).join("");
+let cur=null;
+function analyze(){
+ const t=$("#in").value.trim();
+ if(!t){$("#res").innerHTML='<div class="card empty">Enter a review above, then press Analyze review.</div>';return}
+ if(t.length>3000){toast("Review is too long (max 3,000 characters)");return}
+ const a=scoreText(t);cur={a,t};
+ const asp=Object.entries(a.asp);
+ $("#res").innerHTML=`<div class="card"><div class="verdict"><b class="${cls(a.label)}">${a.label}</b><span>${a.conf}% confidence · score ${a.c.toFixed(2)}</span>${a.mixed?'<span class="badge u-c">Mixed feelings</span>':""}</div>
+ <div class="meter"><i style="left:${(a.c+1)*50}%"></i></div><div class="scale"><span>Negative</span><span>Neutral</span><span>Positive</span></div></div>
+ <div class="card"><h2>Words that drove the score</h2><div class="text">${hl(t,a.T)}</div></div>
+ <div class="card"><h2>Topics mentioned</h2>${asp.length?asp.map(([n,v])=>bar(n,v)).join(""):'<span class="empty" style="padding:0">No specific topics (price, quality, delivery…) found.</span>'}
+ <div class="row"><button class="btn" id="sv">Save to history</button></div></div>`;
+ $("#sv").onclick=()=>{R.push(mk($("#prod").value.trim(),t));save();toast("Saved to history")};
+}
+function bar(n,v){const w=Math.abs(v)*50;return`<div class="bar"><span>${n}</span><div class="t"><i style="${v>=0?"left:50%":"right:50%"};width:${w}%;background:var(--${v>=.15?"pos":v<=-.15?"neg":"neu"})"></i></div><span>${v.toFixed(2)}</span></div>`}
+$("#go").onclick=analyze;
+$("#samples").onclick=e=>{const s=e.target.dataset.s;if(s!=null){$("#in").value=SAMPLES[s];analyze()}};
+
+/* Batch */
+function csv(t){const r=[];let row=[],f="",q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}else if(c=='"')q=true;else if(c==","){row.push(f);f=""}else if(c=="\n"||c=="\r"){if(c=="\r"&&t[i+1]=="\n")i++;row.push(f);r.push(row);row=[];f=""}else f+=c}if(f||row.length){row.push(f);r.push(row)}return r.filter(x=>x.some(y=>y.trim()))}
+function parseRows(txt,def,isCsv){
+ if(isCsv){const rows=csv(txt),h=rows[0].map(x=>x.trim().toLowerCase());
+  const ti=h.findIndex(x=>/review|text|comment/.test(x));
+  if(ti>-1){const pi=h.findIndex(x=>/product|item|name/.test(x)),di=h.findIndex(x=>/date/.test(x));
+   return rows.slice(1).map(r=>({p:pi>-1?r[pi]:def,t:(r[ti]||"").trim(),d:di>-1&&/^\d{4}-\d\d-\d\d/.test(r[di])?r[di].slice(0,10):null})).filter(x=>x.t)}}
+ return txt.split(/\n/).map(l=>l.trim()).filter(Boolean).map(l=>{const k=l.indexOf("|");return k>0?{p:l.slice(0,k).trim(),t:l.slice(k+1).trim(),d:null}:{p:def,t:l,d:null}});
+}
+function runBatch(items){
+ if(!items.length){toast("No reviews found");return}
+ const pg=$("#prog");pg.style.display="block";let i=0;
+ (function step(){const e=Math.min(i+40,items.length);for(;i<e;i++){const x=items[i];R.push(mk(x.p,x.t.slice(0,3000),x.d))}
+  pg.firstChild.style.width=i/items.length*100+"%";
+  if(i<items.length)setTimeout(step,16);else{save();toast(items.length+" reviews analyzed");setTimeout(()=>{pg.style.display="none";pg.firstChild.style.width="0";show("dash")},400)}})();
+}
+$("#runb").onclick=()=>{const t=$("#bulk").value.trim();if(!t){toast("Paste some reviews first");return}runBatch(parseRows(t,$("#bprod").value.trim()||"Unnamed product",false))};
+$("#file").onchange=e=>{const f=e.target.files[0];if(!f)return;const fr=new FileReader();fr.onload=()=>{try{runBatch(parseRows(String(fr.result),$("#bprod").value.trim()||"Unnamed product",/\.csv$/i.test(f.name)))}catch(x){toast("Could not read that file")}};fr.readAsText(f)};
+$("#demo").onclick=()=>{seed();toast("Demo data added");show("dash")};
+
+/* Dashboard */
+const cnt=l=>R.filter(r=>r.l==l).length;
+function donut(){const n=R.length||1,seg=[["Positive",cnt("Positive"),"--pos"],["Neutral",cnt("Neutral"),"--neu"],["Negative",cnt("Negative"),"--neg"]];let off=0;
+ const C=251.3;return`<svg viewBox="0 0 120 120" width="150" height="150" role="img" aria-label="Sentiment split"><g transform="rotate(-90 60 60)">${seg.map(([l,v,c])=>{const d=v/n*C,s=`<circle cx="60" cy="60" r="40" fill="none" stroke="var(${c})" stroke-width="18" stroke-dasharray="${d} ${C-d}" stroke-dashoffset="${-off}"/>`;off+=d;return s}).join("")}</g></svg>
+ <div>${seg.map(([l,v,c])=>`<div><span class="badge ${cls(l)}">${l}</span> ${v} (${Math.round(v/n*100)}%)</div>`).join("")}</div>`}
+function trend(){const g={};R.forEach(r=>{const k=Math.floor(new Date(r.d).getTime()/6048e5);(g[k]=g[k]||[]).push(r.c)});
+ const ks=Object.keys(g).sort((a,b)=>a-b);if(ks.length<2)return'<div class="empty">Add reviews from at least two different weeks to see a trend.</div>';
+ const pts=ks.map((k,i)=>[30+i*(440/(ks.length-1)),70-g[k].reduce((a,b)=>a+b,0)/g[k].length*55,new Date(k*6048e5).toISOString().slice(5,10)]);
+ return`<div class="scroll"><svg viewBox="0 0 500 150" width="100%" role="img" aria-label="Weekly sentiment trend"><line x1="30" x2="470" y1="70" y2="70" stroke="var(--ln)"/><text x="2" y="14">+1</text><text x="2" y="73">0</text><text x="2" y="132">−1</text><polyline fill="none" stroke="var(--ac)" stroke-width="2.5" points="${pts.map(p=>p[0]+","+p[1]).join(" ")}"/>${pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="var(--ac)"/><text x="${p[0]-14}" y="146">${p[2]}</text>`).join("")}</svg></div>`}
+function topWords(sign){const m={};R.forEach(r=>(r.w||[]).forEach(w=>{if(L[w]!=null&&(L[w]>0)==sign)m[w]=(m[w]||0)+1}));
+ const a=Object.entries(m).sort((x,y)=>y[1]-x[1]).slice(0,6),mx=a[0]?a[0][1]:1;
+ return a.length?a.map(([w,n])=>`<div class="bar"><span>${w}</span><div class="t"><i style="left:0;width:${n/mx*100}%;background:var(--${sign?"pos":"neg"})"></i></div><span>${n}</span></div>`).join(""):'<div class="empty">No data</div>'}
+function aspAvg(rs){const m={};rs.forEach(r=>{for(const a in r.a||{})(m[a]=m[a]||[]).push(r.a[a])});return Object.entries(m).map(([a,v])=>[a,v.reduce((x,y)=>x+y,0)/v.length])}
+function dash(){
+ if(!R.length){$("#v-dash").innerHTML='<h1>Dashboard</h1><div class="card empty">No reviews yet. Analyze a review and save it, upload a batch, or load the demo data.<div class="row" style="justify-content:center"><button class="btn" id="d2">Load demo data</button></div></div>';$("#d2").onclick=()=>{seed();dash()};return}
+ const avg=R.reduce((a,r)=>a+r.c,0)/R.length;
+ $("#v-dash").innerHTML=`<h1>Dashboard</h1><p class="sub">Everything you have analyzed so far, in one view.</p>
+ <div class="kpis"><div class="card"><b>${R.length}</b><span>Reviews analyzed</span></div><div class="card"><b class="${avg>=.15?"p-c":avg<=-.15?"n-c":"u-c"}">${avg.toFixed(2)}</b><span>Average sentiment (−1 to +1)</span></div><div class="card"><b>${Math.round(cnt("Positive")/R.length*100)}%</b><span>Positive reviews</span></div><div class="card"><b>${new Set(R.map(r=>r.p)).size}</b><span>Products</span></div></div>
+ <div class="grid"><div class="card"><h2>Sentiment split</h2><div class="row" style="margin:0;gap:18px">${donut()}</div></div>
+ <div class="card"><h2>Average sentiment by topic</h2>${aspAvg(R).sort((a,b)=>b[1]-a[1]).map(([n,v])=>bar(n,v)).join("")||'<div class="empty">No topics found</div>'}</div>
+ <div class="card"><h2>Most common positive words</h2>${topWords(true)}</div>
+ <div class="card"><h2>Most common negative words</h2>${topWords(false)}</div></div>
+ <div class="card" style="margin-top:16px"><h2>Sentiment over time (weekly average)</h2>${trend()}</div>`;
+}
+
+/* Compare */
+let sel=null;
+function cmp(){
+ const ps=[...new Set(R.map(r=>r.p))];if(!sel)sel=ps.slice(0,3);sel=sel.filter(p=>ps.includes(p));
+ if(ps.length<2){$("#v-cmp").innerHTML='<h1>Compare products</h1><div class="card empty">Save reviews for at least two products to compare them.</div>';return}
+ $("#v-cmp").innerHTML=`<h1>Compare products</h1><p class="sub">Choose up to three products.</p><div class="chips" style="margin:0 0 16px">${ps.map(p=>`<button class="chip ${sel.includes(p)?"on":""}" data-p="${esc(p)}">${esc(p)}</button>`).join("")}</div>
+ <div class="grid">${sel.map(p=>{const rs=R.filter(r=>r.p==p),n=rs.length,av=rs.reduce((a,r)=>a+r.c,0)/n,pc=k=>rs.filter(r=>r.l==k).length/n*100;
+ return`<div class="card"><h2>${esc(p)}</h2><div class="verdict"><b class="${av>=.15?"p-c":av<=-.15?"n-c":"u-c"}">${av.toFixed(2)}</b><span>${n} reviews</span></div>
+ <div style="display:flex;height:10px;border-radius:9px;overflow:hidden;margin:12px 0"><i style="width:${pc("Positive")}%;background:var(--pos)"></i><i style="width:${pc("Neutral")}%;background:var(--neu)"></i><i style="width:${pc("Negative")}%;background:var(--neg)"></i></div>
+ <div class="scale"><span>${Math.round(pc("Positive"))}% positive</span><span>${Math.round(pc("Negative"))}% negative</span></div>
+ <div style="margin-top:12px">${aspAvg(rs).sort((a,b)=>b[1]-a[1]).map(([a,v])=>bar(a,v)).join("")}</div></div>`}).join("")}</div>`;
+}
+$("#v-cmp").onclick=e=>{const p=e.target.dataset.p;if(p==null)return;sel=sel.includes(p)?sel.filter(x=>x!=p):[...sel,p].slice(-3);cmp()};
+
+/* History */
+let hq="",hf="All",hs="d",hd=-1;
+function hist(){
+ const rows=R.filter(r=>(hf=="All"||r.l==hf)&&(r.t+" "+r.p).toLowerCase().includes(hq.toLowerCase())).sort((a,b)=>(a[hs]>b[hs]?1:-1)*hd);
+ $("#v-hist").innerHTML=`<h1>Review history</h1><div class="card"><div class="row" style="margin:0"><input id="hq" placeholder="Search reviews or products" value="${esc(hq)}"><select id="hf" style="max-width:160px">${["All","Positive","Neutral","Negative"].map(o=>`<option ${o==hf?"selected":""}>${o}</option>`).join("")}</select></div>
+ <div class="row"><button class="btn alt" id="cp">Copy as CSV</button><button class="btn alt" id="clr">Delete all</button><span style="color:var(--mu)">${rows.length} of ${R.length} shown</span></div>
+ <textarea id="csvout" readonly style="display:none;margin-top:10px" aria-label="CSV export"></textarea></div>
+ <div class="card scroll">${rows.length?`<table><thead><tr><th data-s="p">Product</th><th>Review</th><th data-s="l">Sentiment</th><th data-s="c">Score</th><th data-s="d">Date</th><th></th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.p)}</td><td>${esc(r.t.length>140?r.t.slice(0,140)+"…":r.t)}</td><td><span class="badge ${cls(r.l)}">${r.l}</span></td><td>${r.c.toFixed(2)}</td><td>${r.d}</td><td><button class="chip" data-del="${r.id}" aria-label="Delete review">Delete</button></td></tr>`).join("")}</tbody></table>`:'<div class="empty">No reviews match.</div>'}</div>`;
+ $("#hq").oninput=e=>{hq=e.target.value;const p=e.target.selectionStart;hist();const n=$("#hq");n.focus();n.setSelectionRange(p,p)};
+ $("#hf").onchange=e=>{hf=e.target.value;hist()};
+ $("#clr").onclick=()=>{if(confirm("Delete all saved reviews?")){R=[];save();hist()}};
+ $("#cp").onclick=()=>{const q=s=>'"'+String(s).replace(/"/g,'""')+'"';const out=["product,review_text,sentiment,score,date",...rows.map(r=>[q(r.p),q(r.t),r.l,r.c.toFixed(3),r.d].join(","))].join("\n");
+  const ta=$("#csvout");ta.style.display="block";ta.value=out;ta.select();
+  (navigator.clipboard?navigator.clipboard.writeText(out):Promise.reject()).then(()=>toast("CSV copied")).catch(()=>toast("Select the text below and copy it"))};
+}
+$("#v-hist").onclick=e=>{const d=e.target.dataset;if(d.del){R=R.filter(r=>String(r.id)!=d.del);save();hist()}if(d.s){hd=hs==d.s?-hd:-1;hs=d.s;hist()}};
+
+/* Navigation and theme */
+const V={dash,cmp,hist};
+function show(t){document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t==t));
+ document.querySelectorAll("main>section").forEach(s=>s.hidden=s.id!="v-"+t);if(V[t])V[t]();window.scrollTo(0,0)}
+$("#tabs").onclick=e=>{if(e.target.dataset.t)show(e.target.dataset.t)};
+$("#theme").onclick=()=>{const r=document.documentElement,dk=r.dataset.theme?r.dataset.theme=="dark":matchMedia("(prefers-color-scheme:dark)").matches;r.dataset.theme=dk?"light":"dark"};
+</script>
+</body>
+</html>
